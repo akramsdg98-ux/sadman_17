@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SADMAN | Roll: 106 | Sec: PALASH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #a855f7;
+            --bg-dark: #070b14;
+            --glow-rgb: 0, 242, 254;
+        }
+
+        body.theme-brazil {
+            --primary: #00e676;
+            --secondary: #ffea00;
+            --accent: #00b0ff;
+            --bg-dark: #050f0a;
+            --glow-rgb: 0, 230, 118;
+        }
+
+        body.theme-gold {
+            --primary: #fbbf24;
+            --secondary: #f59e0b;
+            --accent: #ef4444;
+            --bg-dark: #0d0a05;
+            --glow-rgb: 251, 191, 36;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.4s ease;
+        }
+
+        /* Glowing Cursor Trail */
+        .cursor-glow {
+            position: fixed;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(var(--glow-rgb), 0.75) 0%, rgba(var(--glow-rgb), 0) 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s;
+            box-shadow: 0 0 18px rgba(var(--glow-rgb), 0.6);
+        }
+
+        /* Top Theme Switcher Bar */
+        .top-controls {
+            max-width: 1050px;
+            margin: 18px auto 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--glow-rgb), 0.45);
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(8px);
+        }
+
+        .theme-btn:hover, .theme-btn.active {
+            background: var(--primary);
+            color: #070b14;
+            box-shadow: 0 0 15px rgba(var(--glow-rgb), 0.55);
+        }
+
+        /* Moving Background Particles */
+        .bg-particles {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(var(--glow-rgb), 0.35), rgba(var(--glow-rgb), 0.04));
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) translateX(0) scale(0.4); opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.9; }
+            100% { transform: translateY(-15vh) translateX(40px) scale(1.2); opacity: 0; }
+        }
+
+        /* Top Profile Banner (Above "17 is here") */
+        .top-profile-wrapper {
+            max-width: 780px;
+            margin: 22px auto 10px;
+            padding: 0 20px;
+        }
+
+        .top-profile-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(var(--glow-rgb), 0.35);
+            border-radius: 24px;
+            padding: 24px 32px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 12px 35px rgba(var(--glow-rgb), 0.15);
+            animation: profileFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes profileFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* Rotating Neon Ring around Profile Picture */
+        .profile-ring-wrap {
+            position: relative;
+            width: 158px;
+            height: 158px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .profile-ring-wrap::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary), var(--secondary), var(--accent), var(--primary));
+            animation: spinRing 3.5s linear infinite;
+            box-shadow: 0 0 25px rgba(var(--glow-rgb), 0.55);
+        }
+
+        @keyframes spinRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-pic-box {
+            position: relative;
+            width: 144px;
+            height: 144px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #0f172a;
+            z-index: 1;
+        }
+
+        .profile-pic-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        .profile-details {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .profile-details h2 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .profile-details h2 span {
+            color: var(--primary);
+        }
+
+        .info-pills {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .info-pill {
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(var(--glow-rgb), 0.12);
+            border: 1px solid rgba(var(--glow-rgb), 0.45);
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Title ("17 is here") */
+        header {
+            text-align: center;
+            padding: 20px 20px 22px;
+        }
+
+        .main-title {
+            font-size: clamp(2.4rem, 7vw, 4.8rem);
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 5s ease infinite, titleFloat 3.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 22px rgba(var(--glow-rgb), 0.35));
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .subtitle {
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* 3 Main Options */
+        .options-wrapper {
+            max-width: 1050px;
+            margin: 22px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 28px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(var(--glow-rgb), 0.25);
+            border-radius: 22px;
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            animation: cardDrift 4.5s ease-in-out infinite;
+        }
+
+        .option-card:nth-child(2) { animation-delay: 1.2s; }
+        .option-card:nth-child(3) { animation-delay: 2.4s; }
+
+        @keyframes cardDrift {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .option-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(var(--glow-rgb), 0.25);
+        }
+
+        .option-tag {
+            display: inline-block;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(var(--glow-rgb), 0.12);
+            color: var(--primary);
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .option-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .option-desc {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        /* Password Box */
+        .auth-panel {
+            max-width: 420px;
+            margin: 15px auto 35px;
+            padding: 28px 24px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(var(--glow-rgb), 0.45);
+            border-radius: 18px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+        }
+
+        .auth-panel.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake {
+            animation: shakeAnim 0.35s ease;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .auth-panel h3 {
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 12px 42px 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+        }
+
+        .auth-input:focus {
+            border-color: var(--primary);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+
+        .toggle-pass:hover {
+            color: var(--primary);
+        }
+
+        .auth-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #070b14;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.04);
+        }
+
+        .btn-cancel {
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        /* Gallery Display Section */
+        .gallery-section {
+            max-width: 1150px;
+            margin: 20px auto 70px;
+            padding: 0 20px;
+            display: none;
+        }
+
+        .gallery-section.active {
+            display: block;
+            animation: fadeIn 0.45s ease;
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .gallery-header h2 {
+            font-size: 28px;
+            color: var(--primary);
+        }
+
+        .gallery-hint {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .close-gallery-btn {
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(var(--glow-rgb), 0.45);
+            background: rgba(var(--glow-rgb), 0.12);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            overflow: hidden;
+            height: 290px;
+            position: relative;
+            cursor: zoom-in;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(var(--glow-rgb), 0.25);
+            border-color: var(--primary);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .missing-note {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.92);
+            color: #f87171;
+            font-size: 13px;
+            padding: 16px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+            cursor: default;
+        }
+
+        .photo-card.broken .missing-note {
+            display: flex;
+        }
+
+        /* Fullscreen Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 15, 0.94);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            padding: 20px;
+        }
+
+        .lightbox.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 82vh;
+            border-radius: 16px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 40px rgba(var(--glow-rgb), 0.35);
+            object-fit: contain;
+        }
+
+        .lb-btn {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(var(--glow-rgb), 0.5);
+            color: #fff;
+            font-size: 22px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.25s;
+        }
+
+        .lb-btn:hover {
+            background: var(--primary);
+            color: #070b14;
+        }
+
+        .lb-close { top: 24px; right: 24px; }
+        .lb-prev { left: 24px; top: 50%; transform: translateY(-50%); }
+        .lb-next { right: 24px; top: 50%; transform: translateY(-50%); }
+
+        .lb-counter {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.65);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            color: var(--primary);
+            border: 1px solid rgba(var(--glow-rgb), 0.35);
+        }
+
+        @media (max-width: 600px) {
+            .top-profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-details {
+                align-items: center;
+                text-align: center;
+            }
+            .info-pills {
+                justify-content: center;
+            }
+            .cursor-glow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Glowing Cursor Trail -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Moving Background Particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <!-- Theme Switcher Buttons -->
+    <div class="top-controls">
+        <button class="theme-btn active" onclick="setTheme('default', this)">Cyber Cyan</button>
+        <button class="theme-btn" onclick="setTheme('brazil', this)">NJR Brazil</button>
+        <button class="theme-btn" onclick="setTheme('gold', this)">Royal Gold</button>
+    </div>
+
+    <!-- Profile Photo with Rotating Neon Ring + Name, Roll, Sec -->
+    <section class="top-profile-wrapper">
+        <div class="top-profile-card">
+            <div class="profile-ring-wrap">
+                <div class="profile-pic-box">
+                    <img src="file:///C:/Users/WIN%2010/Downloads/WhatsApp%20Image%202026-12-01%20at%207.56.15%20PM.jpeg" alt="Sadman Profile Photo">
+                </div>
+            </div>
+            <div class="profile-details">
+                <h2>Name: <span>SADMAN</span></h2>
+                <div class="info-pills">
+                    <span class="info-pill">Roll: 106</span>
+                    <span class="info-pill">Sec: PALASH</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Heading -->
+    <header>
+        <h1 class="main-title">17 is here</h1>
+        <p class="subtitle">Select an option below to explore</p>
+    </header>
+
+    <!-- 3 Options -->
+    <section class="options-wrapper">
+        <div class="option-card" onclick="openSection('njr')">
+            <span class="option-tag">OPEN ACCESS</span>
+            <div class="option-title">NJR 10</div>
+            <p class="option-desc">View Neymar collection</p>
+        </div>
+
+        <div class="option-card" onclick="promptPassword('sadman')">
+            <span class="option-tag">PASSWORD PROTECTED</span>
+            <div class="option-title">Sadman</div>
+            <p class="option-desc">Enter password to unlock Sadman gallery</p>
+        </div>
+
+        <div class="option-card" onclick="promptPassword('her')">
+            <span class="option-tag">PASSWORD PROTECTED</span>
+            <div class="option-title">Her</div>
+            <p class="option-desc">Enter password to unlock Her gallery</p>
+        </div>
+    </section>
+
+    <!-- Password Modal/Panel -->
+    <div class="auth-panel" id="authPanel">
+        <h3 id="authTitle">Enter Password</h3>
+        <div class="input-group">
+            <input type="password" class="auth-input" id="passwordInput" placeholder="Type password..." onkeydown="if(event.key==='Enter') verifyPassword()">
+            <button type="button" class="toggle-pass" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
+        </div>
+        <div class="auth-actions">
+            <button class="btn-primary" onclick="verifyPassword()">Unlock</button>
+            <button class="btn-cancel" onclick="closeAuthPanel()">Cancel</button>
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- Gallery Section -->
+    <section class="gallery-section" id="gallerySection">
+        <div class="gallery-header">
+            <div>
+                <h2 id="galleryTitle">Gallery</h2>
+                <span class="gallery-hint">Click any photo to view full screen</span>
+            </div>
+            <button class="close-gallery-btn" onclick="hideGallery()">Close Gallery</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- Fullscreen Lightbox Viewer -->
+    <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+        <button class="lb-btn lb-close" onclick="closeLightbox()" title="Close">✕</button>
+        <button class="lb-btn lb-prev" onclick="changeLightbox(-1)" title="Previous">❮</button>
+        <img id="lightboxImg" src="" alt="Full View">
+        <button class="lb-btn lb-next" onclick="changeLightbox(1)" title="Next">❯</button>
+        <div class="lb-counter" id="lbCounter">1 / 1</div>
+    </div>
+
+    <script>
+        const collections = {
+            njr: {
+                title: "NJR 10 Collection",
+                images: [
+                    "file:///C:/Users/WIN%2010/Downloads/images%20(2).jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/images.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/Neymar_-_FC_Barcelona_-_2015.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/Neymar_PSG.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/images%20(1).jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/HYYhufVWkAAnygQ.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/f6eb20d3d1552287b45e58fb547af438.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/08ebf632a77c4f1b8c4d762448968999.jpg",
+                    "file:///C:/Users/WIN%2010/Downloads/0fbeac0b1525ffd016257f7813a5d4c6.jpg"
+                ]
+            },
+            sadman: {
+                title: "Sadman Collection",
+                password: "1234",
+                images: [
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(66).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(67).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(68).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(71).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(72).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(73).png"
+                ]
+            },
+            her: {
+                title: "Her Collection",
+                password: "sadman17",
+                images: [
+                    "file:///C:/Users/WIN%2010/Downloads/WhatsApp%20Image%202026-12-01%20at%207.57.16%20PM.jpeg",
+                    "file:///C:/Users/WIN%2010/Downloads/WhatsApp%20Image%202026-12-01%20at%207.56.16%20PM.jpeg",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(70).png",
+                    "file:///C:/Users/WIN%2010/Pictures/Screenshots/Screenshot%20(69).png"
+                ]
+            }
+        };
+
+        let pendingTarget = null;
+        let currentGalleryImages = [];
+        let currentLightboxIndex = 0;
+
+        // Theme Switcher
+        function setTheme(themeName, btnElement) {
+            document.body.classList.remove("theme-brazil", "theme-gold");
+            if (themeName === "brazil") document.body.classList.add("theme-brazil");
+            if (themeName === "gold") document.body.classList.add("theme-gold");
+
+            document.querySelectorAll(".theme-btn").forEach(btn => btn.classList.remove("active"));
+            btnElement.classList.add("active");
+        }
+
+        // Password Show / Hide
+        function togglePasswordVisibility() {
+            const input = document.getElementById("passwordInput");
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        function promptPassword(targetKey) {
+            pendingTarget = targetKey;
+            const panel = document.getElementById("authPanel");
+            const title = document.getElementById("authTitle");
+            const input = document.getElementById("passwordInput");
+            const errorMsg = document.getElementById("errorMsg");
+
+            title.textContent = `Enter Password for ${collections[targetKey].title}`;
+            input.value = "";
+            input.type = "password";
+            errorMsg.textContent = "";
+            panel.classList.add("active");
+            panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => input.focus(), 150);
+        }
+
+        function closeAuthPanel() {
+            pendingTarget = null;
+            document.getElementById("authPanel").classList.remove("active");
+            document.getElementById("errorMsg").textContent = "";
+        }
+
+        function verifyPassword() {
+            if (!pendingTarget) return;
+            const entered = document.getElementById("passwordInput").value;
+            const expected = collections[pendingTarget].password;
+            const panel = document.getElementById("authPanel");
+            const errorMsg = document.getElementById("errorMsg");
+
+            if (entered === expected) {
+                const target = pendingTarget;
+                closeAuthPanel();
+                openSection(target);
+            } else {
+                errorMsg.textContent = "Wrong password! Try again.";
+                panel.classList.remove("shake");
+                void panel.offsetWidth;
+                panel.classList.add("shake");
+            }
+        }
+
+        function openSection(key) {
+            const data = collections[key];
+            if (!data) return;
+
+            currentGalleryImages = data.images;
+            const gallerySection = document.getElementById("gallerySection");
+            const galleryTitle = document.getElementById("galleryTitle");
+            const galleryGrid = document.getElementById("galleryGrid");
+
+            galleryTitle.textContent = data.title;
+            galleryGrid.innerHTML = "";
+
+            data.images.forEach((src, idx) => {
+                const card = document.createElement("div");
+                card.className = "photo-card";
+                card.onclick = () => {
+                    if (!card.classList.contains("broken")) {
+                        openLightbox(idx);
+                    }
+                };
+
+                const img = document.createElement("img");
+                img.src = src;
+                img.alt = `${data.title} ${idx + 1}`;
+                img.onerror = function () {
+                    card.classList.add("broken");
+                };
+
+                const note = document.createElement("div");
+                note.className = "missing-note";
+                note.innerHTML = `<strong>Image not found</strong><span>Check file path in Windows</span>`;
+
+                card.appendChild(img);
+                card.appendChild(note);
+                galleryGrid.appendChild(card);
+            });
+
+            gallerySection.classList.add("active");
+            gallerySection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function hideGallery() {
+            document.getElementById("gallerySection").classList.remove("active");
+        }
+
+        // Fullscreen Lightbox Controls
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxView();
+            document.getElementById("lightbox").classList.add("open");
+        }
+
+        function closeLightbox() {
+            document.getElementById("lightbox").classList.remove("open");
+        }
+
+        function changeLightbox(step) {
+            if (!currentGalleryImages.length) return;
+            currentLightboxIndex = (currentLightboxIndex + step + currentGalleryImages.length) % currentGalleryImages.length;
+            updateLightboxView();
+        }
+
+        function updateLightboxView() {
+            const img = document.getElementById("lightboxImg");
+            const counter = document.getElementById("lbCounter");
+            img.src = currentGalleryImages[currentLightboxIndex];
+            counter.textContent = `${currentLightboxIndex + 1} / ${currentGalleryImages.length}`;
+        }
+
+        // Keyboard support for Lightbox
+        document.addEventListener("keydown", (e) => {
+            const lb = document.getElementById("lightbox");
+            if (!lb.classList.contains("open")) return;
+            if (e.key === "Escape") closeLightbox();
+            if (e.key === "ArrowRight") changeLightbox(1);
+            if (e.key === "ArrowLeft") changeLightbox(-1);
+        });
+
+        // Glowing Cursor Trail Movement
+        const cursorGlow = document.getElementById("cursorGlow");
+        document.addEventListener("mousemove", (e) => {
+            cursorGlow.style.left = `${e.clientX}px`;
+            cursorGlow.style.top = `${e.clientY}px`;
+        });
+
+        // Generate Moving Particles
+        const bgContainer = document.getElementById("bgParticles");
+        for (let i = 0; i < 24; i++) {
+            const dot = document.createElement("div");
+            dot.className = "particle";
+            const size = Math.random() * 45 + 12;
+            dot.style.width = `${size}px`;
+            dot.style.height = `${size}px`;
+            dot.style.left = `${Math.random() * 100}vw`;
+            dot.style.animationDuration = `${Math.random() * 10 + 9}s`;
+            dot.style.animationDelay = `${Math.random() * 6}s`;
+            bgContainer.appendChild(dot);
+        }
+    </script>
+</body>
+</html>
